@@ -63,11 +63,15 @@ fun LemonadeApp() {
 fun LemonTreeStart(modifier: Modifier = Modifier) {
 
     val haptic = LocalHapticFeedback.current //получение доступа к контроллеру вибрации
-
-    var text by remember { mutableIntStateOf(R.string.tree) }
-    var image by remember { mutableIntStateOf(R.drawable.tree) }
     var currentStep by remember { mutableStateOf(LemonadeStep.TREE) }
     var squeezeCount by remember { mutableIntStateOf(0) }
+
+    val state = when (currentStep) { //объявление UI state
+        LemonadeStep.TREE -> UIState(R.string.tree, R.drawable.tree)
+        LemonadeStep.LEMON -> UIState(R.string.lemon, R.drawable.lemon)
+        LemonadeStep.LEMONADE -> UIState(R.string.lemonade, R.drawable.juice)
+        LemonadeStep.GLASS -> UIState(R.string.empty_glass, R.drawable.glass)
+    }
 
     Row(
         modifier = Modifier //верхняя плашка с названием приложения (как будто и без неё получше, но в кодлабе она была показана, поэтому сделал)
@@ -91,7 +95,7 @@ fun LemonTreeStart(modifier: Modifier = Modifier) {
             onClick = {
                 haptic.performHapticFeedback(HapticFeedbackType.LongPress) // вибрация при нажатии
 
-                //выбор ui элементов
+                //выбор шага
                 when (currentStep) {
                     LemonadeStep.TREE -> {
                         currentStep = LemonadeStep.LEMON
@@ -106,24 +110,14 @@ fun LemonTreeStart(modifier: Modifier = Modifier) {
                     LemonadeStep.LEMONADE -> currentStep = LemonadeStep.GLASS
                     LemonadeStep.GLASS -> currentStep = LemonadeStep.TREE
                 }
-                val state = when (currentStep) {
-                    LemonadeStep.TREE -> UIState(R.string.tree, R.drawable.tree)
-                    LemonadeStep.LEMON -> UIState(R.string.lemon, R.drawable.lemon)
-                    LemonadeStep.LEMONADE -> UIState(R.string.lemonade, R.drawable.juice)
-                    LemonadeStep.GLASS -> UIState(R.string.empty_glass, R.drawable.glass)
-                }
-
-                //присвоение выбранных элементов основным переменным
-                text = state.text
-                image = state.image
             }) {
             Image(
-                painter = painterResource(image),
+                painter = painterResource(state.image),
                 contentDescription = "image",
 
                 )
         }
         Spacer(modifier = Modifier.height(14.dp))
-        Text(text = stringResource(text), color = Color.White)
+        Text(text = stringResource(state.text), color = Color.White)
     }
 }
