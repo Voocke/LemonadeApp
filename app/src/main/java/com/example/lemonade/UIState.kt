@@ -1,3 +1,3 @@
 package com.example.lemonade
 
-data class UIState(val text: String, val image: Int)
+data class UIState(val text: Int, val image: Int)
