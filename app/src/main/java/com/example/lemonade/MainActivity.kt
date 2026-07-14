@@ -6,6 +6,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -86,6 +88,9 @@ fun LemonTreeStart(modifier: Modifier = Modifier){
 
         Button(
             shape = RoundedCornerShape(12.dp),
+            modifier = Modifier
+                .border(2.dp, Color.White, RoundedCornerShape(8.dp)),
+
             onClick = {
                 haptic.performHapticFeedback(HapticFeedbackType.LongPress) // вибрация при нажатии
                 countTaps++
@@ -117,7 +122,8 @@ fun LemonTreeStart(modifier: Modifier = Modifier){
         }) {
             Image(
                 painter = painterResource(image),
-                contentDescription = "image"
+                contentDescription = "image",
+
             )
         }
         Spacer(modifier = Modifier.height(14.dp))
