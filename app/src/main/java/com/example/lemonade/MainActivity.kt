@@ -67,11 +67,10 @@ fun LemonTreeStart(modifier: Modifier = Modifier){
 
     var text by remember { mutableIntStateOf(R.string.tree) }
     var image by remember { mutableIntStateOf(R.drawable.tree) }
-    var countTaps by remember { mutableIntStateOf(0)}
-    var isSqueezeEnded by remember { mutableStateOf(false) }
-    var squeezeCount by remember {mutableIntStateOf((2..4).random())}
+    var currentStep by remember { mutableStateOf(LemonadeStep.TREE)}
+    var squeezeCount by remember {mutableIntStateOf(0)}
 
-    Row(modifier = Modifier //вверхняя плашка с названием приложения (как будто и без неё получше, но в кодлабе она была показана, поэтому сделал)
+    Row(modifier = Modifier //верхняя плашка с названием приложения (как будто и без неё получше, но в кодлабе она была показана, поэтому сделал)
         .fillMaxSize() //заполнятся вообще всё, можно сделать fillMaxWidth, но так показалось интереснее выглядит
         .background(Color.DarkGray)
         .padding(0.dp, 60.dp),
@@ -93,32 +92,30 @@ fun LemonTreeStart(modifier: Modifier = Modifier){
 
             onClick = {
                 haptic.performHapticFeedback(HapticFeedbackType.LongPress) // вибрация при нажатии
-                countTaps++
-
-                if(countTaps > 1) { //если мы попадаем на картинку с лимоном
-                    if (countTaps >= squeezeCount + 1 && !isSqueezeEnded) { // проходим столько раз сколько squeezeCount
-                        isSqueezeEnded = true
-                        countTaps = 2
-                    }
-                    else if (!isSqueezeEnded) return@Button // и пропускаем дальнейшие действия чтобы не поменять наш UI
-                }
 
                 //выбор ui элементов
-                val (newText, newImage) = when(countTaps) {
-                    0 -> UIState(R.string.tree, R.drawable.tree)
-                    1 -> UIState(R.string.lemon, R.drawable.lemon)
-                    2 -> UIState(R.string.lemonade, R.drawable.juice)
-                    else -> UIState(R.string.empty_glass, R.drawable.glass)
+                when(currentStep) {
+                    LemonadeStep.TREE -> {
+                        currentStep = LemonadeStep.LEMON
+                        squeezeCount = (2..4).random()
+                    }
+                    LemonadeStep.LEMON -> {
+                        squeezeCount--
+                        if (squeezeCount == 0) currentStep = LemonadeStep.LEMONADE
+                    }
+                    LemonadeStep.LEMONADE -> currentStep = LemonadeStep.GLASS
+                    LemonadeStep.GLASS -> currentStep = LemonadeStep.TREE
                 }
-                //сброс переменных для старта с начала
-                if (countTaps > 2) {
-                    isSqueezeEnded = false
-                    countTaps = -1
-                    squeezeCount = (2..4).random()
+                val state = when(currentStep){
+                    LemonadeStep.TREE -> UIState(R.string.tree, R.drawable.tree)
+                    LemonadeStep.LEMON -> UIState(R.string.lemon, R.drawable.lemon)
+                    LemonadeStep.LEMONADE -> UIState(R.string.lemonade, R.drawable.juice)
+                    LemonadeStep.GLASS -> UIState(R.string.empty_glass, R.drawable.glass)
                 }
+
                 //присвоение выбранных элементов основным переменным
-                text = newText
-                image = newImage
+                text = state.text
+                image = state.image
         }) {
             Image(
                 painter = painterResource(image),
